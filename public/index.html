@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<!-- public/index.html: Interfaz de usuario de BarberApp. -->
+<!-- Contiene el frontend completo en una sola página para administrar citas. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberApp</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0f0f0f;
+      --surface: #1a1a1a;
+      --card:    #222222;
+      --border:  #333333;
+      --accent:  #c9a84c;
+      --accent2: #a07830;
+      --text:    #f0ece4;
+      --muted:   #888880;
+      --danger:  #c0392b;
+      --success: #27ae60;
+      --warn:    #e67e22;
+      --radius:  10px;
+      --font:    'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+    .logo svg { width: 24px; height: 24px; }
+    .header-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header h2 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+    }
+    .card-body { padding: 1.25rem; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.875rem;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    select option { background: var(--surface); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #1a1200; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: white; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: color 0.2s;
+      margin-bottom: -1px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; padding: 1rem 1.25rem; }
+    .tab-panel.active { display: block; }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-pendiente  { background: rgba(230,126,34,0.15); color: var(--warn); border: 1px solid rgba(230,126,34,0.3); }
+    .badge-confirmada { background: rgba(39,174,96,0.15);  color: var(--success); border: 1px solid rgba(39,174,96,0.3); }
+    .badge-cancelada  { background: rgba(192,57,43,0.15);  color: var(--danger); border: 1px solid rgba(192,57,43,0.3); }
+
+    /* ── APPOINTMENT LIST ── */
+    .appt-list { display: flex; flex-direction: column; gap: 8px; }
+    .appt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+      transition: border-color 0.2s;
+    }
+    .appt-card:hover { border-color: #444; }
+    .appt-card.selected { border-color: var(--accent); }
+    .appt-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .appt-client { font-size: 0.95rem; font-weight: 600; margin: 2px 0; }
+    .appt-detail { font-size: 0.78rem; color: var(--muted); }
+    .appt-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      font-size: 1rem;
+      transition: color 0.15s;
+    }
+    .icon-btn:hover { color: var(--text); }
+    .icon-btn.del:hover { color: var(--danger); }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+    /* ── FILTERS ── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .filters input, .filters select { flex: 1; min-width: 120px; }
+
+    /* ── EMPTY / LOADING ── */
+    .empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .empty-icon { font-size: 2rem; margin-bottom: 8px; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 100;
+      max-width: 280px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.ok   { border-left: 3px solid var(--success); }
+    #toast.err  { border-left: 3px solid var(--danger); }
+
+    /* ── DIVIDER ── */
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 1rem 0 0.5rem;
+    }
+
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 3v18M18 3v18M6 8h12M6 16h12"/>
+    </svg>
+    BarberApp
+  </div>
+  <span class="header-date" id="hdate"></span>
+</header>
+
+<main>
+
+  <!-- ── LEFT: FORM ── -->
+  <div class="card">
+    <div class="card-header">
+      <h2 id="form-title">Nueva cita</h2>
+      <button class="btn btn-ghost" id="btn-cancel" style="display:none;padding:4px 10px;font-size:0.75rem" onclick="resetForm()">Cancelar</button>
+    </div>
+    <div class="card-body">
+      <form id="appt-form" onsubmit="submitForm(event)">
+        <input type="hidden" id="edit-id" />
+
+        <div class="form-group">
+          <label>Cliente</label>
+          <input type="text" id="f-nombre" placeholder="Nombre completo" required />
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="f-tel" placeholder="555-0000" required />
+        </div>
+        <div class="form-group">
+          <label>Barbero</label>
+          <select id="f-barbero" required>
+            <option value="">— Seleccionar —</option>
+            <option>Don Pedro</option>
+            <option>Miguel</option>
+            <option>Carlos</option>
+            <option>Roberto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Servicio</label>
+          <select id="f-servicio" required>
+            <option value="">— Seleccionar —</option>
+            <option value="Corte clásico">Corte clásico</option>
+            <option value="Corte + barba">Corte + barba</option>
+            <option value="Diseño de barba">Diseño de barba</option>
+            <option value="Afeitado tradicional">Afeitado tradicional</option>
+            <option value="Corte infantil">Corte infantil</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="f-fecha" required />
+          </div>
+          <div class="form-group">
+            <label>Hora</label>
+            <input type="time" id="f-hora" required />
+          </div>
+        </div>
+
+        <div id="estado-group" class="form-group" style="display:none">
+          <label>Estado</label>
+          <select id="f-estado">
+            <option value="pendiente">Pendiente</option>
+            <option value="confirmada">Confirmada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Notas (opcional)</label>
+          <textarea id="f-notas" placeholder="Alguna indicación especial…"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="btn-submit">
+          ✦ Agendar cita
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: LIST ── -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('hoy', this)">Hoy</button>
+      <button class="tab-btn" onclick="switchTab('todas', this)">Todas</button>
+    </div>
+
+    <!-- HOY -->
+    <div class="tab-panel active" id="panel-hoy">
+      <div class="stats-row" id="stats-row">
+        <div class="stat"><div class="stat-val" id="st-total">0</div><div class="stat-label">Total hoy</div></div>
+        <div class="stat"><div class="stat-val" id="st-pend">0</div><div class="stat-label">Pendientes</div></div>
+        <div class="stat"><div class="stat-val" id="st-conf">0</div><div class="stat-label">Confirmadas</div></div>
+      </div>
+      <div class="appt-list" id="list-hoy">
+        <div class="empty"><div class="empty-icon">✂️</div>Cargando…</div>
+      </div>
+    </div>
+
+    <!-- TODAS -->
+    <div class="tab-panel" id="panel-todas">
+      <div class="filters">
+        <input type="date" id="fil-fecha" placeholder="Fecha" oninput="loadAll()" />
+        <select id="fil-barbero" onchange="loadAll()">
+          <option value="">Todos los barberos</option>
+          <option>Don Pedro</option>
+          <option>Miguel</option>
+          <option>Carlos</option>
+          <option>Roberto</option>
+        </select>
+        <select id="fil-estado" onchange="loadAll()">
+          <option value="">Todos los estados</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="confirmada">Confirmada</option>
+          <option value="cancelada">Cancelada</option>
+        </select>
+      </div>
+      <div class="appt-list" id="list-todas">
+        <div class="empty"><div class="empty-icon">✂️</div>Cargando…</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  const API = '/api/appointments';
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    const now = new Date();
+    document.getElementById('hdate').textContent =
+      now.toLocaleDateString('es-MX', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('f-fecha').value = now.toISOString().split('T')[0];
+    loadToday();
+  });
+
+  // ── TABS ──────────────────────────────────────────────────────────────────
+  let activeTab = 'hoy';
+  /**
+   * Cambia entre pestañas de la interfaz.
+   *
+   * @param {string} tab - Identificador de la pestaña ('hoy' o 'todas').
+   * @param {HTMLElement} el - Botón que activó el cambio de pestaña.
+   */
+  function switchTab(tab, el) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
+    if (tab === 'hoy') loadToday();
+    else loadAll();
+  }
+
+  // ── LOAD TODAY ────────────────────────────────────────────────────────────
+  /**
+   * Carga las citas del día actual desde la API.
+   *
+   * No recibe parámetros.
+   */
+  async function loadToday() {
+    try {
+      const res = await fetch(`${API}/today`);
+      const data = await res.json();
+      renderStats(data);
+      document.getElementById('list-hoy').innerHTML = data.length
+        ? data.map(renderCard).join('')
+        : '<div class="empty"><div class="empty-icon">✂️</div>Sin citas para hoy</div>';
+    } catch {
+      document.getElementById('list-hoy').innerHTML =
+        '<div class="empty"><div class="empty-icon">⚠️</div>Error al cargar</div>';
+    }
+  }
+
+  /**
+   * Renderiza estadísticas de cita para la vista de hoy.
+   *
+   * @param {Array} data - Lista de citas retornada por el servidor.
+   */
+  function renderStats(data) {
+    document.getElementById('st-total').textContent = data.length;
+    document.getElementById('st-pend').textContent  = data.filter(a => a.estado === 'pendiente').length;
+    document.getElementById('st-conf').textContent  = data.filter(a => a.estado === 'confirmada').length;
+  }
+
+  // ── LOAD ALL ──────────────────────────────────────────────────────────────
+  /**
+   * Carga todas las citas con filtros opcionales desde la API.
+   *
+   * No recibe parámetros; utiliza los campos del formulario de filtros.
+   */
+  async function loadAll() {
+    const fecha   = document.getElementById('fil-fecha').value;
+    const barbero = document.getElementById('fil-barbero').value;
+    const estado  = document.getElementById('fil-estado').value;
+    const params  = new URLSearchParams();
+    if (fecha)   params.append('fecha',   fecha);
+    if (barbero) params.append('barbero', barbero);
+    if (estado)  params.append('estado',  estado);
+    try {
+      const res  = await fetch(`${API}?${params}`);
+      const data = await res.json();
+      document.getElementById('list-todas').innerHTML = data.length
+        ? data.map(renderCard).join('')
+        : '<div class="empty"><div class="empty-icon">✂️</div>Sin citas con estos filtros</div>';
+    } catch {
+      document.getElementById('list-todas').innerHTML =
+        '<div class="empty"><div class="empty-icon">⚠️</div>Error al cargar</div>';
+    }
+  }
+
+  // ── RENDER CARD ───────────────────────────────────────────────────────────
+  /**
+   * Devuelve HTML para una tarjeta de cita.
+   *
+   * @param {Object} a - Objeto de cita con sus datos.
+   * @returns {string} HTML de la tarjeta.
+   */
+  function renderCard(a) {
+    const badgeClass = `badge-${a.estado}`;
+    const horaFmt = a.hora.substring(0, 5);
+    const fechaFmt = new Date(a.fecha + 'T12:00:00').toLocaleDateString('es-MX', { day:'numeric', month:'short' });
+    return `
+      <div class="appt-card" id="appt-${a.id}">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <span class="appt-time">${horaFmt}</span>
+            <span class="badge ${badgeClass}">${a.estado}</span>
+          </div>
+          <div class="appt-client">${esc(a.cliente_nombre)}</div>
+          <div class="appt-detail">${esc(a.servicio)} · ${esc(a.barbero)} · ${fechaFmt}</div>
+          ${a.notas ? `<div class="appt-detail" style="margin-top:3px;font-style:italic">"${esc(a.notas)}"</div>` : ''}
+          ${a.cliente_telefono ? `<div class="appt-detail">${esc(a.cliente_telefono)}</div>` : ''}
+        </div>
+        <div class="appt-actions">
+          <button class="icon-btn" title="Confirmar" onclick="quickConfirm(${a.id})" ${a.estado==='confirmada'?'style="color:var(--success)"':''}>✓</button>
+          <button class="icon-btn" title="Editar" onclick="editAppt(${a.id})">✎</button>
+          <button class="icon-btn del" title="Eliminar" onclick="deleteAppt(${a.id})">✕</button>
+        </div>
+      </div>`;
+  }
+
+  /**
+   * Escapa texto para evitar inyección HTML.
+   *
+   * @param {string} s - Texto a escapar.
+   * @returns {string} Texto escapado.
+   */
+  function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── SUBMIT FORM ───────────────────────────────────────────────────────────
+  /**
+   * Envía el formulario para crear o actualizar una cita.
+   *
+   * @param {SubmitEvent} e - Evento de envío del formulario.
+   */
+  async function submitForm(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit-id').value;
+    const body = {
+      cliente_nombre:   document.getElementById('f-nombre').value,
+      cliente_telefono: document.getElementById('f-tel').value,
+      barbero:          document.getElementById('f-barbero').value,
+      servicio:         document.getElementById('f-servicio').value,
+      fecha:            document.getElementById('f-fecha').value,
+      hora:             document.getElementById('f-hora').value,
+      notas:            document.getElementById('f-notas').value || null,
+    };
+    if (id) body.estado = document.getElementById('f-estado').value;
+
+    const url    = id ? `${API}/${id}` : API;
+    const method = id ? 'PUT' : 'POST';
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Error al guardar');
+      }
+      toast(id ? 'Cita actualizada ✓' : 'Cita agendada ✓', 'ok');
+      resetForm();
+      refresh();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+  }
+
+  // ── EDIT ──────────────────────────────────────────────────────────────────
+  /**
+   * Carga los datos de una cita existente para editarlos en el formulario.
+   *
+   * @param {number} id - ID de la cita a editar.
+   */
+  async function editAppt(id) {
+    const res  = await fetch(`${API}/${id}`);
+    const appt = await res.json();
+    document.getElementById('edit-id').value        = appt.id;
+    document.getElementById('f-nombre').value       = appt.cliente_nombre;
+    document.getElementById('f-tel').value          = appt.cliente_telefono;
+    document.getElementById('f-barbero').value      = appt.barbero;
+    document.getElementById('f-servicio').value     = appt.servicio;
+    document.getElementById('f-fecha').value        = appt.fecha;
+    document.getElementById('f-hora').value         = appt.hora;
+    document.getElementById('f-estado').value       = appt.estado;
+    document.getElementById('f-notas').value        = appt.notas || '';
+    document.getElementById('form-title').textContent = 'Editar cita';
+    document.getElementById('btn-submit').textContent = '✦ Guardar cambios';
+    document.getElementById('btn-cancel').style.display = '';
+    document.getElementById('estado-group').style.display = '';
+    document.querySelector('main').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── QUICK CONFIRM ─────────────────────────────────────────────────────────
+  /**
+   * Marca una cita como confirmada sin abrir el formulario de edición.
+   *
+   * @param {number} id - ID de la cita a confirmar.
+   */
+  async function quickConfirm(id) {
+    try {
+      const res = await fetch(`${API}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado: 'confirmada' }),
+      });
+      if (!res.ok) throw new Error();
+      toast('Cita confirmada ✓', 'ok');
+      refresh();
+    } catch {
+      toast('Error al confirmar', 'err');
+    }
+  }
+
+  // ── DELETE ────────────────────────────────────────────────────────────────
+  /**
+   * Elimina una cita después de la confirmación del usuario.
+   *
+   * @param {number} id - ID de la cita a eliminar.
+   */
+  async function deleteAppt(id) {
+    if (!confirm('¿Eliminar esta cita?')) return;
+    try {
+      const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      toast('Cita eliminada', 'ok');
+      refresh();
+    } catch {
+      toast('Error al eliminar', 'err');
+    }
+  }
+
+  // ── RESET FORM ────────────────────────────────────────────────────────────
+  /**
+   * Restablece el formulario a su estado inicial.
+   *
+   * No recibe parámetros.
+   */
+  function resetForm() {
+    document.getElementById('appt-form').reset();
+    document.getElementById('edit-id').value = '';
+    document.getElementById('f-fecha').value = new Date().toISOString().split('T')[0];
+    document.getElementById('form-title').textContent   = 'Nueva cita';
+    document.getElementById('btn-submit').textContent   = '✦ Agendar cita';
+    document.getElementById('btn-cancel').style.display = 'none';
+    document.getElementById('estado-group').style.display = 'none';
+  }
+
+  // ── REFRESH ───────────────────────────────────────────────────────────────
+  /**
+   * Refresca la vista activa cargando los datos correspondientes.
+   *
+   * No recibe parámetros.
+   */
+  function refresh() {
+    if (activeTab === 'hoy') loadToday();
+    else loadAll();
+  }
+
+  // ── TOAST ─────────────────────────────────────────────────────────────────
+  let toastTimer;
+  /**
+   * Muestra un mensaje temporal en pantalla.
+   *
+   * @param {string} msg - Texto del mensaje.
+   * @param {string} type - Tipo de mensaje ('ok' o 'err').
+   */
+  function toast(msg, type) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className   = `show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.className = '', 2800);
+  }
+</script>
+</body>
+</html>

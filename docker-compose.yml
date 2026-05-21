@@ -1,0 +1,15 @@
+# docker-compose para BarberApp
+# Define el servicio principal, el puerto expuesto, el volumen de datos y las variables de entorno.
+version: '3.9'
+
+services:
+  barberapp:
+    build: .
+    container_name: barberapp
+    ports:
+      - "8000:8000"           # puerto_host:puerto_contenedor
+    volumes:
+      - "./data:/app/data"    # persistencia de SQLite en la máquina host
+    environment:
+      - DB_PATH=/app/data/barberapp.db
+    restart: unless-stopped   # reinicia automáticamente si el proceso falla
